@@ -207,4 +207,8 @@
 #define SPI6_PCS3 lpsr_06
 */
 
+/* Builtin coredump server keeps the last dump in this plo map */
+#define BUILTIN_COREDUMPSRV_RAM 1
+#define COREDUMPSRV_RAM_MAP     "coredump"
+
 #endif
