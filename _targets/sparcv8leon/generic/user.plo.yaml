@@ -8,5 +8,10 @@ contents:
   - app {{ env.BOOT_DEVICE }} -x dummyfs sram sram
   - app {{ env.BOOT_DEVICE }} -x grlib-uart sram sram
   - app {{ env.BOOT_DEVICE }} -x psh sram sram
+  # TODO(coredump draft): trunner can't load apps on this target - coredump-ci test programs, started by the test
+  - if: '{{ env.get("CI") == "true" }}'
+    str: app {{ env.BOOT_DEVICE }} coredump_server sram sram
+  - if: '{{ env.get("CI") == "true" }}'
+    str: app {{ env.BOOT_DEVICE }} test-coredump-ci sram sram
   - wait 500
   - go!

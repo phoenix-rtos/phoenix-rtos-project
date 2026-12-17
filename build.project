@@ -55,6 +55,9 @@ fi
 #
 TEST_DIRS=(phoenix-rtos-corelibs phoenix-rtos-posixsrv)
 
+# TODO(coredump draft): build kernel, psh and multi drivers with coredump support on all targets
+export COREDUMP_SUPPORT=y
+
 . "$TARGET_FILE"
 . "$PROJECT_FILE"
 
