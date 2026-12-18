@@ -29,7 +29,6 @@
 
 set -euo pipefail
 
-
 PROJECT_ROOT="${1:?Usage: resolve-deps.sh <project-root> <current-repo> <branch-name> [pr-body-file]}"
 CURRENT_REPO="${2:?Usage: resolve-deps.sh <project-root> <current-repo> <branch-name> [pr-body-file]}"
 BRANCH_NAME="${3:?Usage: resolve-deps.sh <project-root> <current-repo> <branch-name> [pr-body-file]}"
@@ -37,9 +36,9 @@ PR_BODY_FILE="${4:-}"
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
-log()   { echo "  [resolve-deps] $*" >&2; }
-warn()  { echo "::warning::[resolve-deps] $*" >&2; }
-err()   { echo "::error::[resolve-deps] $*" >&2; }
+log() { echo "  [resolve-deps] $*" >&2; }
+warn() { echo "::warning::[resolve-deps] $*" >&2; }
+err() { echo "::error::[resolve-deps] $*" >&2; }
 
 # validate_ref <ref-name>
 # Ensure user-provided ref (branch name) is valid to prevent command injection.
@@ -56,12 +55,12 @@ validate_ref() {
 # Returns 0 on success, 1 if branch doesn't exist
 checkout_branch() {
 	local sub_path="$1" branch="$2"
-	pushd "${PROJECT_ROOT}/${sub_path}" > /dev/null
+	pushd "${PROJECT_ROOT}/${sub_path}" >/dev/null
 
 	# Defense-in-depth: validate branch name before passing to git commands
 	if ! git check-ref-format --branch "${branch}" >/dev/null 2>&1; then
 		warn "  ✗ ${sub_path}: invalid branch name '${branch}'"
-		popd > /dev/null
+		popd >/dev/null
 		return 1
 	fi
 
@@ -69,11 +68,11 @@ checkout_branch() {
 	if git fetch --depth=1 origin "${branch}" >/dev/null 2>&1; then
 		git checkout FETCH_HEAD
 		log "  ✓ ${sub_path}: checked out branch '${branch}' ($(git rev-parse --short HEAD))"
-		popd > /dev/null
+		popd >/dev/null
 		return 0
 	fi
 
-	popd > /dev/null
+	popd >/dev/null
 	return 1
 }
 
@@ -81,16 +80,16 @@ checkout_branch() {
 # Returns 0 on success, 1 if PR doesn't exist
 checkout_pr() {
 	local sub_path="$1" pr_num="$2"
-	pushd "${PROJECT_ROOT}/${sub_path}" > /dev/null
+	pushd "${PROJECT_ROOT}/${sub_path}" >/dev/null
 
 	if git fetch --depth=1 origin "pull/${pr_num}/head" 2>/dev/null; then
 		git checkout FETCH_HEAD
 		log "  ✓ ${sub_path}: checked out PR #${pr_num} ($(git rev-parse --short HEAD))"
-		popd > /dev/null
+		popd >/dev/null
 		return 0
 	fi
 
-	popd > /dev/null
+	popd >/dev/null
 	return 1
 }
 
@@ -136,7 +135,7 @@ if [ -n "${PR_BODY_FILE}" ] && [ -f "${PR_BODY_FILE}" ]; then
 	log "Parsing Depends-On directives from PR body..."
 	while IFS= read -r line || [ -n "${line}" ]; do
 		# Normalize: trim leading/trailing whitespace, handle \r
-		line=$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/\r$//' <<< "${line}")
+		line=$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/\r$//' <<<"${line}")
 
 		# Match: Depends-On: <submodule>:<branch_name>
 		if [[ "${line}" =~ ^[Dd]epends-[Oo]n:[[:space:]]*([^:#[:space:]]+):([^[:space:]]+)$ ]]; then
@@ -170,7 +169,7 @@ if [ -n "${PR_BODY_FILE}" ] && [ -f "${PR_BODY_FILE}" ]; then
 			EXPLICIT_PR["${repo}"]="${pr_num}"
 			log "  Found explicit dependency: ${repo} -> PR #${pr_num}"
 		fi
-	done < "${PR_BODY_FILE}"
+	done <"${PR_BODY_FILE}"
 fi
 
 # ── Step 2: Resolve dependencies for each submodule ─────────────────────────
