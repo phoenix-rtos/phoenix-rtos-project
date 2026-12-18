@@ -134,7 +134,7 @@ declare -A EXPLICIT_PR=()
 
 if [ -n "${PR_BODY_FILE}" ] && [ -f "${PR_BODY_FILE}" ]; then
 	log "Parsing Depends-On directives from PR body..."
-	while IFS= read -r line; do
+	while IFS= read -r line || [ -n "${line}" ]; do
 		# Normalize: trim leading/trailing whitespace, handle \r
 		line=$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/\r$//' <<< "${line}")
 
