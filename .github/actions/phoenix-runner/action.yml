@@ -76,6 +76,7 @@ runs:
         -e HOME \
         -e RUNNER_TEMP \
         -e TARGET="${{ inputs.target }}" \
+        -e TRACE_PROCESSOR \
         $GH_ENV_ARGS \
         --entrypoint="./phoenix-rtos-tests/runner.py" \
         "$IMAGE" \

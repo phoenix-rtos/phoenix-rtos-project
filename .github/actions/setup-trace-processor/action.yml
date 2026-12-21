@@ -1,0 +1,41 @@
+# vim:sw=2:ts=2
+# action name
+name: 'setup-trace-processor'
+
+# action description
+description: 'Downloads Perfetto trace processor and sets TRACE_PROCESSOR to its path'
+
+inputs:
+  version:
+    description: 'Perfetto release'
+    default: 'v59.1'
+    required: false
+  sha256:
+    description: 'SHA-256 of the release linux-amd64.zip'
+    default: '7deb8c2572c6ae7ec80cd719d388041079827b0c44a1659694d5d88faa4f501e'
+    required: false
+
+runs:
+  using: 'composite'
+  steps:
+  - name: Download trace processor
+    shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+      SHA256: ${{ inputs.sha256 }}
+    run: |
+      # RUNNER_TEMP is mounted in the phoenix-runner container under the same path
+      DIR="${RUNNER_TEMP}/perfetto"
+      mkdir -p "$DIR"
+      curl -fsSL -o "$DIR/perfetto.zip" "https://github.com/google/perfetto/releases/download/${VERSION}/linux-amd64.zip"
+      echo "${SHA256}  $DIR/perfetto.zip" | sha256sum -c -
+      unzip -j -o "$DIR/perfetto.zip" linux-amd64/trace_processor_shell -d "$DIR"
+      chmod +x "$DIR/trace_processor_shell"
+      rm "$DIR/perfetto.zip"
+      "$DIR/trace_processor_shell" --version
+      echo "TRACE_PROCESSOR=$DIR/trace_processor_shell" >> "$GITHUB_ENV"
+
+# branding
+branding:
+  icon: download
+  color: green
