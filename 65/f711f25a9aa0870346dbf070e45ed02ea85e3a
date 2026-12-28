@@ -1,0 +1,28 @@
+libphoenix
+  h_edab809c32d497 1
+phoenix-rtos-corelibs
+  h_edab809c32d497 1
+phoenix-rtos-devices
+  h_edab809c32d497 1
+phoenix-rtos-filesystems
+  h_edab809c32d497 1
+phoenix-rtos-kernel
+  h_edab809c32d497 1
+phoenix-rtos-lwip
+  h_edab809c32d497 1
+phoenix-rtos-posixsrv
+  h_edab809c32d497 1
+phoenix-rtos-usb
+  h_edab809c32d497 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "65f711f25a9aa0870346dbf070e45ed02ea85e3a",
+  "prompts": {},
+  "humans": {
+    "h_edab809c32d497": {
+      "author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
