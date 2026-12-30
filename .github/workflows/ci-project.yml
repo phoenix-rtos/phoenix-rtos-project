@@ -90,7 +90,13 @@ jobs:
         working-directory: _boot
         run: tar -cvf ../boot-${{ matrix.target }}.tar ${{ matrix.target }}
 
-      # step 5: upload project boot and rootfs tarballs as build artifacts
+      # step 5: tar unstripped programs loaded to GDB by coredump tests
+      - name: Tar symbols
+        run: |
+          PROG="_build/${{ matrix.target }}/prog/test-coredump"
+          if [ -f "$PROG" ]; then tar -cvf symbols-${{ matrix.target }}.tar "$PROG"; fi
+
+      # step 6: upload project boot, rootfs and symbols tarballs as build artifacts
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -98,6 +104,7 @@ jobs:
           path: |
             boot-${{ matrix.target }}.tar
             rootfs-${{ matrix.target }}.tar
+            symbols-${{ matrix.target }}.tar
 
   test-emu:
     needs: build
@@ -106,7 +113,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ['armv7a9-zynq7000-qemu', 'host-generic-pc', 'ia32-generic-qemu', 'riscv64-generic-qemu', 'sparcv8leon-generic-qemu', 'aarch64a53-zynqmp-qemu', 'armv7r5f-zynqmp-qemu']
+        # TODO(coredump draft): host-generic-pc dropped - only coredump tests are run
+        target: ['armv7a9-zynq7000-qemu', 'ia32-generic-qemu', 'riscv64-generic-qemu', 'sparcv8leon-generic-qemu', 'aarch64a53-zynqmp-qemu', 'armv7r5f-zynqmp-qemu']
 
     steps:
       - name: Checkout the repository
@@ -130,6 +138,10 @@ jobs:
         working-directory: _boot
         run: tar -xvf ../boot-${{ matrix.target }}.tar
 
+      # not built for every target
+      - name: Untar symbols
+        run: if [ -f symbols-${{ matrix.target }}.tar ]; then tar -xvf symbols-${{ matrix.target }}.tar; fi
+
       - name: Add sanitizers problem matcher
         run: echo "::add-matcher::.github/problem-matchers/sanitizer-errors.json"
 
@@ -143,34 +155,8 @@ jobs:
           image-tag: ${{ inputs.image-tag }}
           target: ${{ matrix.target }}
           nightly: ${{ inputs.nightly }}
-
-      - name: Gather trace from target
-        if: matrix.target == 'ia32-generic-qemu' || matrix.target == 'riscv64-generic-qemu'
-        working-directory: phoenix-rtos-hostutils/trace
-        run: |
-          # TODO: add support for non-MBR QEMU targets
-          # TODO: remove wildcard pattern once the rootfs disk names become standarized
-          # or CI becomes aware of nvm.yaml
-          DISK_PATH=( "../../_boot/${{ matrix.target }}"/*0.disk )
-          OFS="$(./get_rootfs_offset.sh "${DISK_PATH}")"
-
-          sudo mount -o loop,offset="${OFS}" "${DISK_PATH}" /mnt
-          sudo cp -r /mnt/test_perf_trace ctf_trace
-
-      - name: Test trace parsability
-        if: matrix.target == 'ia32-generic-qemu' || matrix.target == 'riscv64-generic-qemu'
-        uses: ./.github/actions/phoenix-convert-trace
-        with:
-          image-tag: ${{ inputs.image-tag }}
-          trace-path: ./phoenix-rtos-hostutils/trace/ctf_trace
-
-      - name: Upload resulting traces
-        if: matrix.target == 'ia32-generic-qemu' || matrix.target == 'riscv64-generic-qemu'
-        uses: actions/upload-artifact@v7
-        with:
-          name: trace-${{ matrix.target }}
-          path: |
-            out.pftrace
+          # TODO(coredump draft): run only coredump tests (trace steps removed - they need test_perf_trace)
+          test-paths: phoenix-rtos-tests/coredump-ci phoenix-rtos-tests/coredump
 
       - name: Upload runner results
         if: always()
@@ -217,13 +203,18 @@ jobs:
         working-directory: _boot
         run: tar -xvf ../boot-${{ matrix.target }}.tar
 
+      # not built for every target
+      - name: Untar symbols
+        run: if [ -f symbols-${{ matrix.target }}.tar ]; then tar -xvf symbols-${{ matrix.target }}.tar; fi
+
       - name: Add test runner problem matcher
         run: echo "::add-matcher::.github/problem-matchers/test-runner.json"
 
       - name: Test runner
         id: runner
         run: |
-          python3 ./phoenix-rtos-tests/runner.py -v -T${{ matrix.target }} ${{ inputs.nightly && '--nightly' || '' }} -Oresults.csv
+          # TODO(coredump draft): run only coredump tests
+          python3 ./phoenix-rtos-tests/runner.py -v -T${{ matrix.target }} ${{ inputs.nightly && '--nightly' || '' }} -t phoenix-rtos-tests/coredump-ci -t phoenix-rtos-tests/coredump -Oresults.csv
 
       - name: Upload runner results
         if: always()
