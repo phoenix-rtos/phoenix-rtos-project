@@ -1,0 +1,19 @@
+phoenix-rtos-build
+  s_f5ea4d07b95760::t_b95b31ce393b7b 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d628e5134fca9679a93eefbc7f189226f7cb4a57",
+  "prompts": {},
+  "sessions": {
+    "s_f5ea4d07b95760": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f843884f-8bdc-44be-ac42-133d21a5a7f9",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
